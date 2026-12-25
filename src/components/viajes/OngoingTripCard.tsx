@@ -7,7 +7,10 @@ export type persona = {
     color : string
 }
 
-export default function OngoingTripCard({people, total, date, expenses, name, slug}: {name : string, slug : string, people: persona[], total: string, date: string, expenses: number}) {
+// balance: la primera deuda pendiente (o null si nadie debe nada)
+export type OngoingBalance = { text: string; hex: string; more: number } | null;
+
+export default function OngoingTripCard({people, total, date, expenses, name, slug, balance}: {name : string, slug : string, people: persona[], total: string, date: string, expenses: number, balance: OngoingBalance}) {
 
     return (
         <Link to={`/data-viaje/${slug}`} className="flex flex-col border border-[#23201E] rounded-3xl  h-60 w-auto border-rounded bg-[#1C1918] active:scale-[0.98] transition-transform" >
@@ -23,10 +26,24 @@ export default function OngoingTripCard({people, total, date, expenses, name, sl
                     <p className="text-3xl font-bold text-white">{total}</p>
                 </div>
 
-                <div className="flex gap-2 bg-[#2E0F65] w-full h-auto p-3 rounded-2xl  items-center justify-around">
-                    <p className="text-white opacity-55 font-semibold">Maddie owes Alex €34.70</p>
-                    <MdArrowForwardIos className="text-white opacity-55" />
-                </div>
+                {balance ? (
+                    // del color de quien debe; la letra en una versión clara del mismo tono
+                    <div
+                        className="flex gap-2 w-full h-auto p-3 rounded-2xl items-center justify-between"
+                        style={{ backgroundColor: balance.hex, color: `color-mix(in srgb, ${balance.hex} 25%, white)` }}
+                    >
+                        <p className="font-semibold">
+                            {balance.text}
+                            {balance.more > 0 && <span className="opacity-70"> · +{balance.more} more</span>}
+                        </p>
+                        <MdArrowForwardIos aria-hidden className="shrink-0" />
+                    </div>
+                ) : (
+                    <div className="flex gap-2 bg-[#292524] w-full h-auto p-3 rounded-2xl items-center justify-between">
+                        <p className="text-[#A8A29E] font-semibold">All settled up</p>
+                        <MdArrowForwardIos aria-hidden className="shrink-0 text-[#A8A29E]" />
+                    </div>
+                )}
             </section>
 
         </Link>

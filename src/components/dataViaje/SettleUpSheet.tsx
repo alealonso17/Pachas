@@ -1,25 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RxCross2 } from "react-icons/rx";
 
 type SettleUpSheetProps = {
     open: boolean;
     from: string;
     to: string;
-    amount: string;                    // "€23.50", solo para mostrarlo
-    onConfirm: () => Promise<void>;
+    owed: number;     // lo que se debe, en céntimos
+    symbol: string;   // "€"
+    onConfirm: (amount: number) => Promise<void>; // amount en céntimos
     onClose: () => void;
 };
 
-export default function SettleUpSheet({ open, from, to, amount, onConfirm, onClose }: SettleUpSheetProps) {
+export default function SettleUpSheet({ open, from, to, owed, symbol, onConfirm, onClose }: SettleUpSheetProps) {
+    const [mode, setMode] = useState<"full" | "partial">("full");
+    const [partialAmount, setPartialAmount] = useState("");
     const [saving, setSaving] = useState(false);
+
+    // cada vez que se abre, empieza en "Full amount"
+    useEffect(() => {
+        if (open) { setMode("full"); setPartialAmount(""); }
+    }, [open]);
+
     if (!open) return null;
 
+    const money = (cents: number) => `${symbol}${(cents / 100).toFixed(2)}`;
+    const partialCents = Math.round(parseFloat(partialAmount.replace(",", ".")) * 100);
+    const amount = mode === "full" ? owed : partialCents;
+    const valid = Number.isInteger(amount) && amount > 0 && amount <= owed;
+
     const confirm = async () => {
+        if (!valid) return;
         setSaving(true);
-        await onConfirm();
+        await onConfirm(amount);
         setSaving(false);
         onClose();
     };
+
+    const chip = (selected: boolean) =>
+        `h-12 flex-1 rounded-full font-bold transition-colors ${selected ? "bg-white text-[#1C1917]" : "bg-[#292524] text-white"}`;
 
     return (
         <div className="fixed inset-0 z-50">
@@ -40,14 +58,47 @@ export default function SettleUpSheet({ open, from, to, amount, onConfirm, onClo
                     </button>
                 </div>
 
-                <div className="flex flex-col items-center gap-1 py-2 text-center">
-                    <p className="text-[#A8A29E]">Has {from} paid {to}?</p>
-                    <p className="text-5xl font-extrabold tracking-tight text-white tabular-nums">{amount}</p>
+                <p className="text-center text-[#A8A29E]">
+                    {from} owes {to} <span className="font-bold text-white">{money(owed)}</span>
+                </p>
+
+                <div role="group" aria-label="How much" className="flex gap-2">
+                    <button type="button" aria-pressed={mode === "full"} onClick={() => setMode("full")} className={chip(mode === "full")}>
+                        Full amount
+                    </button>
+                    <button type="button" aria-pressed={mode === "partial"} onClick={() => setMode("partial")} className={chip(mode === "partial")}>
+                        Partial
+                    </button>
                 </div>
 
-                <p className="text-center text-sm text-[#A8A29E]">
-                    This records the payment so the balance goes back to zero.
-                </p>
+                {mode === "full" ? (
+                    <p className="text-center text-5xl font-extrabold tracking-tight text-white tabular-nums">{money(owed)}</p>
+                ) : (
+                    <div className="flex flex-col items-center gap-1">
+                        <label htmlFor="partial-amount" className="text-sm font-semibold text-[#A8A29E]">How much has {from} paid back?</label>
+                        <div className="flex items-baseline justify-center gap-2">
+                            <span aria-hidden className="text-4xl font-bold text-[#A8A29E]">{symbol}</span>
+                            <input
+                                id="partial-amount"
+                                type="text"
+                                inputMode="decimal"
+                                autoComplete="off"
+                                autoFocus
+                                placeholder="0.00"
+                                value={partialAmount}
+                                onChange={(e) => setPartialAmount(e.target.value.replace(/[^0-9.,]/g, ""))}
+                                className="w-44 bg-transparent text-5xl font-extrabold tracking-tight text-white tabular-nums placeholder:text-white/20 focus:outline-none"
+                            />
+                        </div>
+                        <p className={`text-sm ${partialCents > owed ? "text-red-300" : "text-[#A8A29E]"}`}>
+                            {partialCents > owed
+                                ? `That's more than ${from} owes`
+                                : valid
+                                    ? `${money(owed - partialCents)} will still be pending`
+                                    : " "}
+                        </p>
+                    </div>
+                )}
 
                 <div className="flex gap-3">
                     <button type="button" onClick={onClose} className="h-16 flex-1 rounded-[22px] bg-[#292524] text-lg font-bold text-white">
@@ -56,10 +107,10 @@ export default function SettleUpSheet({ open, from, to, amount, onConfirm, onClo
                     <button
                         type="button"
                         onClick={confirm}
-                        disabled={saving}
-                        className="h-16 flex-[2] rounded-[22px] bg-white text-lg font-bold text-[#1C1917] disabled:opacity-50"
+                        disabled={!valid || saving}
+                        className="h-16 flex-[2] rounded-[22px] bg-white text-lg font-bold text-[#1C1917] disabled:opacity-40"
                     >
-                        {saving ? "Saving…" : "Confirm payment"}
+                        {saving ? "Saving…" : `Confirm ${valid ? money(amount) : ""}`}
                     </button>
                 </div>
             </section>

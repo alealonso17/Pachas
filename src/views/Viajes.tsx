@@ -7,6 +7,7 @@ import ProfileSwitcher, { type Profile } from "../components/viajes/ProfileSwitc
 import InstallAppButton from "../components/InstallAppButton";
 import { formatDateRange } from "../utils/formatDateRange";
 import currencies from "../utils/currencies";
+import { settleUp } from "../utils/settleUp";
 
 export type Trip = {
     name: string;
@@ -18,7 +19,7 @@ export type Trip = {
     people: { name: string; color: string }[];
     settled: boolean;
     expenses: { id?: string; name: string; paidBy: string; date: string; total: number }[];
-    settlements?: { from: string; to: string; amount: number; date: string }[];
+    settlements?: { from: string; to: string; amount: number; partial?: boolean; date: string }[];
 };
 
 // En Mongo el color se guarda como nombre ("violet"); aquí lo pasamos a clases de Tailwind
@@ -101,7 +102,18 @@ export default function Viajes() {
                 {ongoingTrips.map((trip) => {
                     let c = 0; 
                     for(let i = 0; i < trip.expenses.length ; i++) c += trip.expenses[i].total; 
-                    return <OngoingTripCard key={trip.slug} slug={trip.slug} people={trip.people} total={`${currencies[trip.currency] || ""}${(c/100).toString()}`} date={formatDateRange(trip.from, trip.to)} expenses={trip.expenses.length} name= {trip.name}/>
+                    const symbol = currencies[trip.currency] || "";
+                    // quién le debe a quién (contando los pagos de "Settle up")
+                    const { transfers } = settleUp(trip.people.map((p) => p.name), trip.expenses, trip.settlements ?? []);
+                    const first = transfers[0];
+                    const balance = first
+                        ? {
+                            text: `${first.from} owes ${first.to} ${symbol}${(first.amount / 100).toFixed(2)}`,
+                            hex: trip.people.find((p) => p.name === first.from)?.color ?? "#292524",
+                            more: transfers.length - 1,
+                        }
+                        : null;
+                    return <OngoingTripCard key={trip.slug} slug={trip.slug} people={trip.people} total={`${symbol}${(c/100).toFixed(2)}`} date={formatDateRange(trip.from, trip.to)} expenses={trip.expenses.length} name= {trip.name} balance={balance}/>
                 }
                 )}
 
@@ -112,7 +124,7 @@ export default function Viajes() {
                 {endedTrips.map((trip) => {
                     let c = 0;
                     for (let i = 0; i < trip.expenses.length; i++) c += trip.expenses[i].total
-                    return <PastTripCard key={trip.slug} slug={trip.slug} name={trip.name} date={formatDateRange(trip.from, trip.to)} people={trip.people.length} price={`${currencies[trip.currency] || ""}${(c/100).toString()}`} status="Settled" ></PastTripCard>
+                    return <PastTripCard key={trip.slug} slug={trip.slug} name={trip.name} date={formatDateRange(trip.from, trip.to)} people={trip.people.length} price={`${currencies[trip.currency] || ""}${(c/100).toFixed(2)}`} status="Settled" ></PastTripCard>
                 }
                 )}
             </section>

@@ -27,3 +27,16 @@ export const PATCH: APIRoute = async ({ params, request }) => {
 
     return Response.json({ ok: true });
 };
+
+
+// DELETE /api/profiles/Alex/trips/christmas-in-edinburgh
+// Borra el viaje entero. Solo se permite si ya está terminado.
+export const DELETE: APIRoute = async ({ params }) => {
+    const profile = await profiles.findOne({ name: params.name });
+    const trip: any = profile?.trips.find((t: any) => t.slug === params.slug);
+    if (!trip) return Response.json({ error: "Trip not found" }, { status: 404 });
+    if (trip.ongoing) return Response.json({ error: "End the trip before deleting it" }, { status: 409 });
+
+    await profiles.updateOne({ name: params.name }, { $pull: { trips: { slug: params.slug } } });
+    return Response.json({ ok: true });
+};

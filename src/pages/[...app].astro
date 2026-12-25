@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import App from '../components/App.tsx';
+
+// Responde a cualquier ruta (/, /crear-viaje, /data-viaje/...) y React Router decide qué pantalla mostrar.
+// Así también funciona al recargar o al abrir un enlace directo.
+export const prerender = false;
+---
+
+<Layout>
+	<App client:only="react" />
+</Layout>

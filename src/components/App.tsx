@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router';
-import Viajes from '../pages/Viajes';
-import CrearViaje from '../pages/CrearViaje';
-import DataViaje from '../pages/DataViaje';
+import Viajes from '../views/Viajes';
+import CrearViaje from '../views/CrearViaje';
+import DataViaje from '../views/DataViaje';
 
 
 export default function App() {

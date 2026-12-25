@@ -124,7 +124,9 @@ export default function Viajes() {
                 {endedTrips.map((trip) => {
                     let c = 0;
                     for (let i = 0; i < trip.expenses.length; i++) c += trip.expenses[i].total
-                    return <PastTripCard key={trip.slug} slug={trip.slug} name={trip.name} date={formatDateRange(trip.from, trip.to)} people={trip.people.length} price={`${currencies[trip.currency] || ""}${(c/100).toFixed(2)}`} status="Settled" ></PastTripCard>
+                    // saldado si ya nadie le debe nada a nadie (contando los pagos de "Settle up")
+                    const pending = settleUp(trip.people.map((p) => p.name), trip.expenses, trip.settlements ?? []).transfers.length > 0;
+                    return <PastTripCard key={trip.slug} slug={trip.slug} name={trip.name} date={formatDateRange(trip.from, trip.to)} people={trip.people.length} price={`${currencies[trip.currency] || ""}${(c/100).toFixed(2)}`} status={pending ? "Pending" : "Settled"} ></PastTripCard>
                 }
                 )}
             </section>

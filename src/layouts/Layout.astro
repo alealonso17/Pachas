@@ -19,6 +19,17 @@ import '../styles/global.css'
 		<meta name="apple-mobile-web-app-status-bar-style" content="black" />
 		<meta name="theme-color" content="#0D0A0A" />
 		<meta name="generator" content={Astro.generator} />
+
+		<script is:inline>
+			// Registrar el service worker (necesario para poder instalar la app)
+			if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+			// Guardar el aviso de instalación para el botón "Install Pachas"
+			window.addEventListener("beforeinstallprompt", (e) => {
+				e.preventDefault();
+				window.installPrompt = e;
+				window.dispatchEvent(new Event("installprompt-ready"));
+			});
+		</script>
 		<title>Pachas</title>
 	</head>
 	<body>

@@ -4,6 +4,7 @@ import PastTripCard from "../components/viajes/PastTripCard";
 import NewTripButton from "../components/NewTripButton";
 import { useEffect, useState } from "react";
 import ProfileSwitcher, { type Profile } from "../components/viajes/ProfileSwitcher";
+import InstallAppButton from "../components/InstallAppButton";
 import { formatDateRange } from "../utils/formatDateRange";
 import currencies from "../utils/currencies";
 
@@ -92,6 +93,8 @@ export default function Viajes() {
                 <p className=" text-[#A8A29E] opacity-75">Hi, {profile.name}</p>
                 <h1 className="text-4xl font-extrabold text-white">Your Trips</h1>
             </header>
+
+            <InstallAppButton />
 
             <section className="flex flex-col gap-4">
                 <p className=" text-[#A8A29E] opacity-75">ONGOING</p>

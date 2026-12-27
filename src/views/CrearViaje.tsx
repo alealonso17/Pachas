@@ -4,6 +4,8 @@ import BackButton from "../components/BackButton";
 import NameCardCreateTrip from "../components/crearViaje/NameCardCreateTrip";
 import { FaPlus } from "react-icons/fa6";
 import currencies from "../utils/currencies";
+import { useAuth } from "../components/auth/RequireAuth";
+import { toHex } from "../utils/colors";
 
 // Colores de la paleta, en orden. Cada persona nueva coge el primero que esté libre.
 const palette = ["#2E1065", "#431407", "#172554", "#022C22", "#500724"];
@@ -20,14 +22,15 @@ const inputClass = "w-full h-16 rounded-3xl bg-[#1C1918] text-white px-5 text-lg
 export default function CrearViaje() {
     const navigate = useNavigate();
     const today = toISODate(new Date());
-    const profileName = typeof window !== "undefined" ? localStorage.getItem("profile") ?? "" : "";
+    const { user } = useAuth();
+    const profileName = user.name;
 
     const [name, setName] = useState("");
     const [from, setFrom] = useState(today);
     const [to, setTo] = useState(today);
     const [currency, setCurrency] = useState<keyof typeof currencies>("eur");
     // tú vas siempre en tu viaje: empieza con tu perfil ya añadido
-    const [people, setPeople] = useState(profileName ? [{ name: profileName, color: palette[0] }] : []);
+    const [people, setPeople] = useState([{ name: user.name, color: toHex(user.color) }]); // tú, con tu color
     const [newPerson, setNewPerson] = useState("");
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);

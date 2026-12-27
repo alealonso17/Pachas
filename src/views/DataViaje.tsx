@@ -9,6 +9,7 @@ import { useParams, useNavigate } from "react-router";
 import type { Trip } from "./Viajes";
 import { formatDateRange } from "../utils/formatDateRange";
 import currencies from "../utils/currencies";
+import { useAuth } from "../components/auth/RequireAuth";
 import { settleUp } from "../utils/settleUp";
 import SettleUpSheet from "../components/dataViaje/SettleUpSheet";
 import SettlementCard from "../components/dataViaje/SettlementCard";
@@ -52,7 +53,8 @@ export default function DataViaje() {
     const navigate = useNavigate();
     const [deleting, setDeleting] = useState<Trip["expenses"][number] | null>(null);
 
-    const profileName = typeof window !== "undefined" ? localStorage.getItem("profile") : null;
+    const { user } = useAuth();
+    const profileName = user.name;
     const tripUrl = `/api/profiles/${profileName}/trips/${id}`;
 
     // pedir el viaje a la API (al entrar y después de guardar algo)
